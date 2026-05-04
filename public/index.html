@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sentinel Health</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="brand-mark">Sentinel</div>
+        <div class="brand-subtitle">Health</div>
+      </div>
+      <button class="nav-item active" type="button" data-view="dashboard" title="Dashboard">
+        <span class="icon grid-icon" aria-hidden="true"></span>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" type="button" data-view="entries" title="Weight log">
+        <span class="icon trend-icon" aria-hidden="true"></span>
+        <span>Weight Log</span>
+      </button>
+      <button class="nav-item" type="button" data-view="settings" title="Settings">
+        <span class="icon target-icon" aria-hidden="true"></span>
+        <span>Settings</span>
+      </button>
+      <div class="sidebar-label">Goals</div>
+      <div class="goal-mini">
+        <span id="sidebarProgress">0%</span>
+        <small>weight target</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="weekLabel">Loading health data...</p>
+        </div>
+        <span class="badge badge-teal" id="statusBadge">On track</span>
+      </header>
+
+      <section class="view view-active" id="dashboardView" aria-label="Dashboard">
+        <div class="metrics-grid">
+          <article class="metric-card accent-teal">
+            <p>Today's calories</p>
+            <strong id="todayCalories">--</strong>
+            <span class="badge" id="calorieDelta">--</span>
+          </article>
+          <article class="metric-card accent-blue">
+            <p>Today's weight</p>
+            <strong><span id="todayWeight">--</span><small> kg</small></strong>
+            <span class="badge badge-blue" id="weightDelta">--</span>
+          </article>
+          <article class="metric-card accent-amber">
+            <p>Weekly deficit</p>
+            <strong id="weeklyDeficit">--</strong>
+            <span class="badge badge-amber">kcal this week</span>
+          </article>
+          <article class="metric-card accent-red">
+            <p>Remaining to target</p>
+            <strong><span id="remainingWeight">--</span><small> kg</small></strong>
+            <span class="badge badge-red" id="targetLabel">Target</span>
+          </article>
+        </div>
+
+        <section class="panel target-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Weight loss progress</h2>
+              <p id="rangeLabel">Start to target</p>
+            </div>
+            <span class="badge badge-teal" id="progressBadge">0% complete</span>
+          </div>
+          <div class="target-stats">
+            <div>
+              <span>Lost so far</span>
+              <strong class="text-teal" id="lostWeight">-- kg</strong>
+            </div>
+            <div>
+              <span>Remaining</span>
+              <strong id="remainingStat">-- kg</strong>
+            </div>
+            <div>
+              <span>Est. completion</span>
+              <strong class="text-amber" id="estimateLabel">--</strong>
+            </div>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-labels">
+            <span id="startLabel">-- kg</span>
+            <span id="endLabel">-- kg</span>
+          </div>
+        </section>
+
+        <div class="charts-row">
+          <section class="panel chart-panel">
+            <div class="panel-header">
+              <h2>Weight trend</h2>
+              <div class="segmented" role="group" aria-label="Weight chart range">
+                <button type="button" class="active" data-range="daily">Daily</button>
+                <button type="button" data-range="weekly">Weekly</button>
+              </div>
+            </div>
+            <canvas id="weightChart" width="620" height="260" aria-label="Weight trend chart"></canvas>
+          </section>
+
+          <section class="panel chart-panel">
+            <div class="panel-header">
+              <h2>Calories vs goal</h2>
+              <div class="legend">
+                <span><i class="dot teal"></i>Under</span>
+                <span><i class="dot red"></i>Over</span>
+              </div>
+            </div>
+            <canvas id="calorieChart" width="620" height="260" aria-label="Calories versus goal chart"></canvas>
+          </section>
+        </div>
+
+        <div class="bottom-row">
+          <section class="panel chart-panel">
+            <div class="panel-header">
+              <h2>Weekly calorie balance</h2>
+              <span class="badge badge-blue">4-week view</span>
+            </div>
+            <canvas id="weeklyChart" width="720" height="220" aria-label="Weekly calorie balance chart"></canvas>
+          </section>
+
+          <section class="panel log-panel">
+            <h2>Log today's entry</h2>
+            <form id="entryForm">
+              <label>
+                Entry date
+                <input id="entryDate" type="date" required>
+              </label>
+              <label>
+                Weight (kg)
+                <input id="entryWeight" type="number" step="0.1" min="1" placeholder="82.1">
+              </label>
+              <label>
+                Calories eaten
+                <input id="entryCalories" type="number" min="0" placeholder="1900">
+              </label>
+              <label>
+                Calorie goal
+                <input id="entryGoal" type="number" min="1" value="2200">
+              </label>
+              <button type="submit">Save entry</button>
+              <p id="formMessage" role="status"></p>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="entriesView" aria-label="Entries">
+        <section class="panel table-panel">
+          <div class="panel-header">
+            <h2>History</h2>
+            <span class="badge badge-blue" id="entryCount">0 entries</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Weight</th>
+                  <th>Calories</th>
+                  <th>Goal</th>
+                  <th>Balance</th>
+                </tr>
+              </thead>
+              <tbody id="entryRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="settingsView" aria-label="Settings">
+        <section class="panel settings-panel">
+          <div>
+            <h2>Goal settings</h2>
+            <p>Update your start weight, target weight, and daily calorie goal.</p>
+          </div>
+          <form id="profileForm">
+            <label>
+              Start weight (kg)
+              <input id="startWeight" type="number" step="0.1" min="1" required>
+            </label>
+            <label>
+              Target weight (kg)
+              <input id="targetWeight" type="number" step="0.1" min="1" required>
+            </label>
+            <label>
+              Daily calorie goal
+              <input id="calorieGoal" type="number" min="1" required>
+            </label>
+            <button type="submit">Save settings</button>
+            <p id="profileMessage" role="status"></p>
+          </form>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
